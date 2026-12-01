@@ -1,0 +1,65 @@
+name: app
+description: "TripHub Flutter App"
+publish_to: 'none'
+
+version: 1.1.0+2
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+  
+  # Core
+  riverpod: any
+  flutter_riverpod: any
+  riverpod_annotation: any
+  go_router: any
+  dio: any
+  freezed_annotation: any
+  json_annotation: ^4.9.0
+  uuid: any
+  intl: any
+  
+  # Firebase Auth
+  firebase_core: any
+  firebase_auth: any
+  google_sign_in: ^6.2.2
+
+  # Local DB
+  drift: any
+  sqlite3: any
+  sqlite3_flutter_libs: any
+  path_provider: any
+  path: any
+  rxdart: ^0.28.0
+  share_plus: ^13.3.0
+  image_picker: ^1.2.3
+  image: ^4.9.1
+  timezone: ^0.11.1
+  flutter_local_notifications: ^22.3.0
+  url_launcher: ^6.3.3
+  shared_preferences: ^2.5.6
+  flutter_timezone: ^5.1.1
+  drift_flutter: ^0.3.1
+  firebase_app_check: ^0.5.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  
+  # Code Generation
+  build_runner: any
+  riverpod_generator: any
+  freezed: any
+  json_serializable: ^6.8.0
+  drift_dev: any
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/maps/world_110m.json

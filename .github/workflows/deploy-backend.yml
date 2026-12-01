@@ -1,0 +1,47 @@
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "!backend/tests/**", ".github/workflows/deploy-backend.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # keyless sign-in to Google (Workload Identity Federation)
+
+env:
+  PROJECT: triphub-yc
+  REGION: us-east1
+  SERVICE: triphub-backend
+  IMAGE: us-east1-docker.pkg.dev/triphub-yc/cloud-run-source-deploy/triphub-backend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/578691885889/locations/global/workloadIdentityPools/github/providers/triphub
+          service_account: github-deploy@triphub-yc.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
+          docker build -t "$IMAGE:$GITHUB_SHA" backend
+          docker push "$IMAGE:$GITHUB_SHA"
+      - name: Deploy (env vars and secrets stay as they are)
+        run: >
+          gcloud run deploy "$SERVICE" --image "$IMAGE:$GITHUB_SHA"
+          --project "$PROJECT" --region "$REGION"
+          --min-instances=0 --max-instances=2 --quiet
+      - name: Health check
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format='value(status.url)')
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$URL/health"

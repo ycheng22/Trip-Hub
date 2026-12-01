@@ -1,0 +1,51 @@
+---
+description: TripHub project rules — tech stack, data guardrails, and out-of-scope items
+globs: ["**/*"]
+---
+
+# TripHub — Project Rules
+
+## Tech Stack (DO NOT replace or upgrade)
+- Frontend: Flutter (Android-first) + Riverpod + go_router + Drift (SQLite)
+- Auth: Firebase Authentication — Google & Email/Password only
+- Backend: Python 3.12 + FastAPI + Pydantic v2, containerised on Cloud Run
+- Database: Firestore (Native mode), backend-service-account access only
+- Client MUST NOT connect to Firestore directly; Firebase SDK is used only for ID Token. All data reads/writes go through FastAPI.
+
+## Five Non-Negotiable Data Guardrails
+
+### 1. Time Triplet
+Every time field stores **three values** plus a confirmation flag:
+- `utcInstant` — UTC timestamp (ISO 8601)
+- `ianaTimeZone` — IANA tz string (e.g. `America/New_York`)
+- `rawLocalText` — original user-entered text
+- `confirmedByUser` — boolean
+
+**No bare local times. Never infer a missing year or timezone.**
+
+### 2. System Fields (non-nullable)
+`tripId`, `userId`, `cardType`, `createdAt`, `updatedAt`, `schemaVersion` (starts at 1), `isDeleted`.
+`deletedAt` is nullable. Business fields are nullable.
+
+### 3. Field-Level Source
+Every business field carries:
+- `source` — enum `AI | USER`
+- `fieldUpdatedAt` — timestamp
+
+Sprint 1: always write `USER`.
+
+### 4. Idempotent Writes
+All write endpoints accept a client-generated `opId` (UUID v4).
+Server maintains a dedup record. Even if retry logic is not yet implemented,
+the parameter and dedup table must exist from day one.
+
+### 5. Log Sanitisation
+Logs may only contain: `requestId`, hashed `uid`, path, latency, status code.
+**Never log** field values, tokens, emails, or confirmation codes.
+
+## Out-of-Scope for Sprint 1 (do NOT implement)
+- AI image recognition, photo upload, any Gemini/OpenAI calls
+- Offline writes, outbox sync queue, failure retry (leave field/interface placeholders only)
+- Weather, FAA, maps, local notifications, share-text
+- Parking / car rental / hotel / attraction cards (only Trip entity this sprint)
+- PIN / biometric unlock, account deletion, Google Play publishing config
