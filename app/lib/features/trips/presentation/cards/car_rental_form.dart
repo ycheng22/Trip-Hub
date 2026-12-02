@@ -1,4 +1,6 @@
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/elements.dart';
 import '../../../../core/widgets/save_or_explain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,16 +108,16 @@ class _CarRentalFormPageState extends ConsumerState<CarRentalFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existingCard == null ? 'Add Car Rental' : 'Edit Car Rental'),
+        title: Text(widget.existingCard == null ? 'Add car rental' : 'Edit car rental'),
         actions: [
           if (widget.existingCard != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(AppIcons.trash2, color: theme.colorScheme.error),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Car Rental?'),
+                    title: const Text('Delete car rental?'),
                     content: const Text('Are you sure you want to delete this car rental reservation?'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -145,78 +147,73 @@ class _CarRentalFormPageState extends ConsumerState<CarRentalFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            TextFormField(
-              controller: _companyCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Rental Company *',
-                prefixIcon: Icon(Icons.car_rental),
-              ),
-              validator: (val) => val == null || val.trim().isEmpty ? 'Please enter company name' : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _pickupAddressCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Pickup Address',
-                prefixIcon: Icon(Icons.location_on_outlined),
+            LabeledField(
+              'Rental company *',
+              child: TextFormField(
+                controller: _companyCtrl,
+                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter company name' : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _returnAddressCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Return Address',
-                prefixIcon: Icon(Icons.location_city_outlined),
+            LabeledField(
+              'Pickup address',
+              child: TextFormField(
+                controller: _pickupAddressCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _carTypeCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Car Type / Model (e.g. SUV, Sedan)',
-                prefixIcon: Icon(Icons.directions_car_outlined),
+            LabeledField(
+              'Return address',
+              child: TextFormField(
+                controller: _returnAddressCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _confirmationCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Confirmation Code',
-                prefixIcon: Icon(Icons.confirmation_number_outlined),
+            LabeledField(
+              'Car type / model',
+              child: TextFormField(
+                controller: _carTypeCtrl,
+                decoration: const InputDecoration(hintText: 'e.g. SUV, Sedan'),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _phoneCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Phone Number',
-                prefixIcon: Icon(Icons.phone_outlined),
-              ),
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _pickupTime.ctrl,
-              validator: ZonedTimeBox.validate,
-              decoration: InputDecoration(
-                labelText: _pickupTime.label('Pickup'),
-                prefixIcon: Icon(Icons.access_time),
+            LabeledField(
+              'Confirmation code',
+              child: TextFormField(
+                controller: _confirmationCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _returnTime.ctrl,
-              validator: ZonedTimeBox.validate,
-              decoration: InputDecoration(
-                labelText: _returnTime.label('Return'),
-                prefixIcon: Icon(Icons.access_time_filled),
+            LabeledField(
+              'Phone number',
+              child: TextFormField(
+                controller: _phoneCtrl,
+                keyboardType: TextInputType.phone,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              _pickupTime.label('Pickup'),
+              child: TextFormField(
+                controller: _pickupTime.ctrl,
+                validator: ZonedTimeBox.validate,
+                decoration: const InputDecoration(hintText: ZonedTimeBox.hint),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              _returnTime.label('Return'),
+              child: TextFormField(
+                controller: _returnTime.ctrl,
+                validator: ZonedTimeBox.validate,
+                decoration: const InputDecoration(hintText: ZonedTimeBox.hint),
               ),
             ),
             TimeConfirmSwitch(value: _timesConfirmed, onChanged: (v) => setState(() => _timesConfirmed = v)),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
               onPressed: _submit,
-              child: const Text('Save Car Rental'),
+              child: const Text('Save car rental'),
             ),
           ],
         ),

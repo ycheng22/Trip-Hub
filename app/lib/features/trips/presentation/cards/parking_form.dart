@@ -1,4 +1,6 @@
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/elements.dart';
 import '../../../../core/widgets/save_or_explain.dart';
 import '../../../../domain/entities/card_labels.dart';
 import 'package:flutter/material.dart';
@@ -84,12 +86,12 @@ class _ParkingFormPageState extends ConsumerState<ParkingFormPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(AppIcons.camera),
               title: const Text('Take a photo'),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(AppIcons.image),
               title: const Text('Choose from gallery'),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
@@ -170,16 +172,16 @@ class _ParkingFormPageState extends ConsumerState<ParkingFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existingCard == null ? 'Add Parking' : 'Edit Parking'),
+        title: Text(widget.existingCard == null ? 'Add parking' : 'Edit parking'),
         actions: [
           if (widget.existingCard != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(AppIcons.trash2, color: theme.colorScheme.error),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Parking?'),
+                    title: const Text('Delete parking?'),
                     content: const Text('Are you sure you want to delete this parking record?'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -209,94 +211,89 @@ class _ParkingFormPageState extends ConsumerState<ParkingFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            TextFormField(
-              controller: _lotNameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Lot Name *',
-                prefixIcon: Icon(Icons.local_parking),
-              ),
-              validator: (val) => val == null || val.trim().isEmpty ? 'Please enter parking lot name' : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _addressCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Address',
-                prefixIcon: Icon(Icons.location_on_outlined),
+            LabeledField(
+              'Lot name *',
+              child: TextFormField(
+                controller: _lotNameCtrl,
+                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter parking lot name' : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _spotNumberCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Spot Number / Section',
-                prefixIcon: Icon(Icons.pin_outlined),
+            LabeledField(
+              'Address',
+              child: TextFormField(
+                controller: _addressCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _landmarkCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Landmark / Instructions',
-                prefixIcon: Icon(Icons.flag_outlined),
+            LabeledField(
+              'Spot number / section',
+              child: TextFormField(
+                controller: _spotNumberCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _dailyRateCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Daily Rate (\$)',
-                prefixIcon: Icon(Icons.attach_money),
-              ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _entryTime.ctrl,
-              validator: ZonedTimeBox.validate,
-              decoration: InputDecoration(
-                labelText: _entryTime.label('Entry'),
-                prefixIcon: Icon(Icons.access_time),
+            LabeledField(
+              'Landmark / instructions',
+              child: TextFormField(
+                controller: _landmarkCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _exitTime.ctrl,
-              validator: ZonedTimeBox.validate,
-              decoration: InputDecoration(
-                labelText: _exitTime.label('Exit'),
-                prefixIcon: Icon(Icons.access_time_filled),
+            LabeledField(
+              'Daily rate (\$)',
+              child: TextFormField(
+                controller: _dailyRateCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              _entryTime.label('Entry'),
+              child: TextFormField(
+                controller: _entryTime.ctrl,
+                validator: ZonedTimeBox.validate,
+                decoration: const InputDecoration(hintText: ZonedTimeBox.hint),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              _exitTime.label('Exit'),
+              child: TextFormField(
+                controller: _exitTime.ctrl,
+                validator: ZonedTimeBox.validate,
+                decoration: const InputDecoration(hintText: ZonedTimeBox.hint),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             SwitchListTile(
-              title: const Text('Airport / Free Shuttle Available'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Airport / free shuttle available'),
               value: _hasShuttle,
               onChanged: (val) => setState(() => _hasShuttle = val),
-              secondary: const Icon(Icons.airport_shuttle_outlined),
+              secondary: const Icon(AppIcons.bus),
             ),
             if (_hasShuttle) ...[
               const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<String>(
-                initialValue: _shuttleFreq,
-                decoration: const InputDecoration(
-                  labelText: 'Shuttle Frequency',
-                  prefixIcon: Icon(Icons.schedule),
+              LabeledField(
+                'Shuttle frequency',
+                child: DropdownButtonFormField<String>(
+                  initialValue: _shuttleFreq,
+                  style: theme.textTheme.bodyLarge,
+                  items: [
+                    for (final MapEntry(key: value, value: label) in shuttleFrequencyLabels.entries)
+                      DropdownMenuItem(value: value, child: Text(label)),
+                  ],
+                  onChanged: (v) => setState(() => _shuttleFreq = v),
                 ),
-                items: [
-                  for (final MapEntry(key: value, value: label) in shuttleFrequencyLabels.entries)
-                    DropdownMenuItem(value: value, child: Text(label)),
-                ],
-                onChanged: (v) => setState(() => _shuttleFreq = v),
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _shuttlePhoneCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Shuttle Dispatch Phone',
-                  prefixIcon: Icon(Icons.phone_outlined),
+              LabeledField(
+                'Shuttle dispatch phone',
+                child: TextFormField(
+                  controller: _shuttlePhoneCtrl,
+                  keyboardType: TextInputType.phone,
                 ),
-                keyboardType: TextInputType.phone,
               ),
             ],
             const SizedBox(height: AppSpacing.md),
@@ -308,7 +305,7 @@ class _ParkingFormPageState extends ConsumerState<ParkingFormPage> {
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
               onPressed: _submit,
-              child: const Text('Save Parking'),
+              child: const Text('Save parking'),
             ),
           ],
         ),

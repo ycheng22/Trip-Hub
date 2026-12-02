@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/item_kind.dart';
+import '../../../../core/widgets/elements.dart';
 import '../../../../data/repositories/card_repository_impl.dart' show cardImagesDaoProvider;
 import '../../../../domain/entities/card.dart';
 import 'card_image_strip.dart';
@@ -28,7 +30,6 @@ class ReturnDayParkingPin extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(top: AppSpacing.md),
       color: theme.colorScheme.secondaryContainer,
-      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -37,19 +38,17 @@ class ReturnDayParkingPin extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.local_parking, color: theme.colorScheme.onSecondaryContainer),
-                const SizedBox(width: AppSpacing.sm),
-                Text('YOUR CAR IS HERE',
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.onSecondaryContainer, letterSpacing: 1.2)),
+                const ItemIcon(ItemKind.parking, size: 36),
+                const SizedBox(width: 10),
+                Text('Your car is here',
+                    style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(parking.lotName?.trim().isNotEmpty == true ? parking.lotName!.trim() : 'Parking',
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold)),
+                style: theme.textTheme.titleLarge),
             if (spot.isNotEmpty || landmark.isNotEmpty)
-              Text([if (spot.isNotEmpty) 'Spot $spot', if (landmark.isNotEmpty) landmark].join(' · '),
+              Text([if (spot.isNotEmpty) 'Spot $spot', if (landmark.isNotEmpty) landmark].join(', '),
                   style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSecondaryContainer)),
             if (images.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),

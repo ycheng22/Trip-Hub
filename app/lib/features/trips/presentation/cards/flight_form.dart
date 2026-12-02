@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/elements.dart';
 import '../../../../core/widgets/save_or_explain.dart';
 import '../../../../core/api_error.dart';
 import '../../../../core/theme/semantic_colors.dart';
@@ -352,40 +354,34 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
     ctrl.text = formatLocalTime(utc, zone);
   }
 
+  /// Amber = filled by AI; a helper line marks a time to verify or a value the scan could not read.
   InputDecoration _buildDeco(
-    String label,
     SemanticColors semantic, {
     bool isPendingConfirm = false,
     bool isTimeUnconfirmed = false,
     bool isDataUnavailable = false,
-    IconData? defaultIcon,
+    String? hint,
   }) {
-    Color? fillColor;
-    Color? iconColor;
-    IconData? prefixIcon = defaultIcon;
-    String? helperText;
-
+    Widget mark(IconData icon, Color color) => Icon(icon, size: 18, color: color);
     if (isDataUnavailable) {
-      iconColor = semantic.dataUnavailable;
-      prefixIcon = Icons.error_outline;
-      helperText = 'Data unavailable';
-    } else if (isTimeUnconfirmed) {
-      iconColor = semantic.pendingConfirmHighlight;
-      prefixIcon = Icons.help_outline;
-      helperText = 'Please verify this time';
-    } else if (isPendingConfirm) {
-      fillColor = semantic.pendingConfirmBase;
-      iconColor = semantic.pendingConfirmHighlight;
-      prefixIcon = Icons.auto_awesome;
+      return InputDecoration(
+        hintText: hint,
+        suffixIcon: mark(AppIcons.circleAlert, semantic.dataUnavailable),
+        helperText: 'Data unavailable',
+        helperStyle: TextStyle(color: semantic.dataUnavailable),
+      );
     }
-
+    if (!isTimeUnconfirmed && !isPendingConfirm) return InputDecoration(hintText: hint);
     return InputDecoration(
-      labelText: label,
-      fillColor: fillColor,
-      filled: fillColor != null ? true : null,
-      prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: iconColor) : null,
-      helperText: helperText,
-      helperStyle: TextStyle(color: iconColor),
+      hintText: hint,
+      fillColor: semantic.pendingConfirmBase,
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.input),
+        borderSide: BorderSide(color: semantic.pendingConfirmBorder),
+      ),
+      suffixIcon: isTimeUnconfirmed ? mark(AppIcons.circleQuestionMark, semantic.pendingConfirmHighlight) : null,
+      helperText: isTimeUnconfirmed ? 'Please verify this time' : null,
+      helperStyle: TextStyle(color: semantic.pendingConfirmHighlight),
     );
   }
 
@@ -422,18 +418,18 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
       appBar: AppBar(
         title: Text(
           widget.existingCard == null
-              ? (_isDualFlightMode ? 'Add Round-Trip Flights' : 'Add Flight')
-              : 'Edit Flight',
+              ? (_isDualFlightMode ? 'Add round-trip flights' : 'Add flight')
+              : 'Edit flight',
         ),
         actions: [
           if (widget.existingCard != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(AppIcons.trash2, color: theme.colorScheme.error),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Flight?'),
+                    title: const Text('Delete flight?'),
                     content: const Text('Are you sure you want to delete this flight?'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -469,7 +465,9 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
             // AI Scan Section (Only when creating new)
             if (widget.existingCard == null) ...[
               Card(
-                color: semantic.noteBlueBase,
+                color: theme.colorScheme.secondaryContainer,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+                margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
@@ -477,21 +475,15 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.auto_awesome, color: semantic.noteBlueText, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Auto-fill with AI Scan',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: semantic.noteBlueText,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          Icon(AppIcons.sparkle, color: theme.colorScheme.primary, size: 21),
+                          const SizedBox(width: 10),
+                          Text('Auto-fill with AI scan', style: theme.textTheme.titleMedium),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Upload a ticket screenshot (single or round-trip). AI will extract both departure and return flights!',
-                        style: theme.textTheme.bodySmall?.copyWith(color: semantic.noteBlueText),
+                        'Upload a ticket screenshot (single or round-trip). AI will extract both departure and return flights.',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Row(
@@ -509,7 +501,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                                             true,
                                           );
                                     },
-                              icon: const Icon(Icons.camera_alt),
+                              icon: const Icon(AppIcons.camera),
                               label: const Text('Camera'),
                             ),
                           ),
@@ -526,7 +518,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                                             false,
                                           );
                                     },
-                              icon: const Icon(Icons.photo_library),
+                              icon: const Icon(AppIcons.image),
                               label: const Text('Gallery'),
                             ),
                           ),
@@ -543,7 +535,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                                       .read(extractionProvider.notifier)
                                       .extractFromBytes(widget.tripId, 'Flight', png);
                                 },
-                          icon: const Icon(Icons.confirmation_number_outlined),
+                          icon: const Icon(AppIcons.ticket),
                           label: const Text('Try with a sample ticket'),
                         ),
                       if (isLoading)
@@ -557,7 +549,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Chip(
-                              avatar: const Icon(Icons.check_circle, color: Colors.green, size: 16),
+                              avatar: Icon(AppIcons.circleCheckBig, color: semantic.statusNormal, size: 16),
                               label: Text(_isDualFlightMode ? 'Round-trip ticket scanned' : 'Boarding pass scanned'),
                             ),
                           ],
@@ -567,7 +559,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
             ],
 
             // Dual-Flight Mode Header Banner
@@ -576,24 +568,22 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  borderRadius: BorderRadius.circular(AppRadius.row),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.swap_horiz, color: theme.colorScheme.primary),
+                    Icon(AppIcons.arrowLeftRight, size: 20, color: theme.colorScheme.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '2 Flight Cards will be created in your trip',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        '2 flight cards will be created in your trip',
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.w600),
                       ),
                     ),
                     TextButton(
                       onPressed: () => setState(() => _isDualFlightMode = false),
-                      child: const Text('Single Flight'),
+                      child: const Text('Single flight'),
                     ),
                   ],
                 ),
@@ -606,19 +596,25 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
               Row(
                 children: [
                   Expanded(
-                    child: SegmentedButton<String>(
+                    child: SegmentedToggle<String>(
                       segments: const [
-                        ButtonSegment(value: 'DEPARTURE', label: Text('🛫 Outbound'), icon: Icon(Icons.flight_takeoff)),
-                        ButtonSegment(value: 'RETURN', label: Text('🛬 Return'), icon: Icon(Icons.flight_land)),
+                        ('DEPARTURE', 'Outbound', AppIcons.planeTakeoff),
+                        ('RETURN', 'Return', AppIcons.planeLanding),
                       ],
-                      selected: {_direction},
-                      onSelectionChanged: (val) => setState(() => _direction = val.first),
+                      selected: _direction,
+                      onChanged: (val) => setState(() => _direction = val),
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton.outlined(
-                    tooltip: 'Add Return Flight Form',
-                    icon: const Icon(Icons.add_road),
+                    tooltip: 'Add return flight form',
+                    icon: Icon(AppIcons.plus, size: 20, color: theme.colorScheme.primary),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(52, 52),
+                      backgroundColor: theme.colorScheme.surface,
+                      side: BorderSide(color: theme.colorScheme.outline),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button)),
+                    ),
                     onPressed: () => setState(() => _isDualFlightMode = true),
                   ),
                 ],
@@ -628,7 +624,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
 
             // Section 1: Departure / Outbound Flight
             _buildFlightSection(
-              title: _isDualFlightMode ? '🛫 Flight 1: Departure (Outbound)' : 'Flight Details',
+              title: _isDualFlightMode ? 'Flight 1: departure (outbound)' : 'Flight details',
               airlineCtrl: _airlineController,
               flightNumCtrl: _flightNumberController,
               depAirportCtrl: _depAirportController,
@@ -646,7 +642,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
             if (_isDualFlightMode) ...[
               const SizedBox(height: AppSpacing.xl),
               _buildFlightSection(
-                title: '🛬 Flight 2: Return (Inbound)',
+                title: 'Flight 2: return (inbound)',
                 airlineCtrl: _retAirlineController,
                 flightNumCtrl: _retFlightNumberController,
                 depAirportCtrl: _retDepAirportController,
@@ -668,16 +664,16 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
             FilledButton.icon(
               onPressed: (_isSaving || isLoading) ? null : _submit,
               icon: _isSaving
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onPrimary),
                     )
-                  : Icon(_isDualFlightMode ? Icons.done_all : Icons.save),
+                  : _isDualFlightMode ? const Icon(AppIcons.checkCheck) : null,
               label: Text(
                 _isSaving
-                    ? 'Saving Flights...'
-                    : (_isDualFlightMode ? 'Save Both Flights to Trip (2 Cards)' : 'Save Flight'),
+                    ? 'Saving flights…'
+                    : (_isDualFlightMode ? 'Save both flights to trip (2 cards)' : 'Save flight'),
               ),
             ),
           ],
@@ -705,143 +701,157 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
     final theme = Theme.of(context);
 
     return Card(
-      elevation: isReturnSection ? 2 : 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        side: isReturnSection
-            ? BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.3), width: 1.5)
-            : BorderSide.none,
-      ),
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
+                Flexible(child: Text(title, style: theme.textTheme.titleMedium)),
                 if (isReturnSection)
                   IconButton(
-                    icon: const Icon(Icons.close, size: 18),
+                    icon: const Icon(AppIcons.x, size: 18),
                     tooltip: 'Remove return flight',
                     onPressed: () => setState(() => _isDualFlightMode = false),
                   ),
               ],
             ),
-            const Divider(),
-            const SizedBox(height: AppSpacing.sm),
+            if (hasAiResult)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Icon(AppIcons.sparkle, size: 16, color: semantic.pendingConfirmHighlight),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Amber fields were filled by AI. Please check them.',
+                        style: theme.textTheme.bodySmall?.copyWith(color: semantic.pendingConfirmHighlight),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: AppSpacing.md),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: TextFormField(
-                    controller: airlineCtrl,
-                    decoration: _buildDeco(
-                      'Airline',
-                      semantic,
-                      defaultIcon: Icons.flight,
-                      isPendingConfirm: hasAiResult && res?.airline?.value != null,
-                      isDataUnavailable: hasAiResult && res?.airline?.value == null,
+                  child: LabeledField(
+                    'Airline',
+                    child: TextFormField(
+                      controller: airlineCtrl,
+                      decoration: _buildDeco(
+                        semantic,
+                        isPendingConfirm: hasAiResult && res?.airline?.value != null,
+                        isDataUnavailable: hasAiResult && res?.airline?.value == null,
+                      ),
+                      enabled: !isLoading,
+                      validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                     ),
-                    enabled: !isLoading,
-                    validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: TextFormField(
-                    controller: flightNumCtrl,
-                    decoration: _buildDeco(
-                      'Flight #',
-                      semantic,
-                      defaultIcon: Icons.tag,
-                      isPendingConfirm: hasAiResult && res?.flightNumber?.value != null,
-                      isDataUnavailable: hasAiResult && res?.flightNumber?.value == null,
+                  child: LabeledField(
+                    'Flight number',
+                    child: TextFormField(
+                      controller: flightNumCtrl,
+                      decoration: _buildDeco(
+                        semantic,
+                        isPendingConfirm: hasAiResult && res?.flightNumber?.value != null,
+                        isDataUnavailable: hasAiResult && res?.flightNumber?.value == null,
+                      ),
+                      enabled: !isLoading,
+                      validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                     ),
-                    enabled: !isLoading,
-                    validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: TextFormField(
-                    controller: depAirportCtrl,
-                    decoration: _buildDeco(
-                      'From (Airport)',
-                      semantic,
-                      defaultIcon: Icons.flight_takeoff,
-                      isPendingConfirm: hasAiResult && res?.departureAirportIata?.value != null,
-                      isDataUnavailable: hasAiResult && res?.departureAirportIata?.value == null,
+                  child: LabeledField(
+                    'From (airport)',
+                    child: TextFormField(
+                      controller: depAirportCtrl,
+                      decoration: _buildDeco(
+                        semantic,
+                        isPendingConfirm: hasAiResult && res?.departureAirportIata?.value != null,
+                        isDataUnavailable: hasAiResult && res?.departureAirportIata?.value == null,
+                      ),
+                      enabled: !isLoading,
+                      validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                     ),
-                    enabled: !isLoading,
-                    validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: TextFormField(
-                    controller: arrAirportCtrl,
-                    decoration: _buildDeco(
-                      'To (Airport)',
-                      semantic,
-                      defaultIcon: Icons.flight_land,
-                      isPendingConfirm: hasAiResult && res?.arrivalAirportIata?.value != null,
-                      isDataUnavailable: hasAiResult && res?.arrivalAirportIata?.value == null,
+                  child: LabeledField(
+                    'To (airport)',
+                    child: TextFormField(
+                      controller: arrAirportCtrl,
+                      decoration: _buildDeco(
+                        semantic,
+                        isPendingConfirm: hasAiResult && res?.arrivalAirportIata?.value != null,
+                        isDataUnavailable: hasAiResult && res?.arrivalAirportIata?.value == null,
+                      ),
+                      enabled: !isLoading,
+                      validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                     ),
-                    enabled: !isLoading,
-                    validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: depTimeCtrl,
-              decoration: _buildDeco(
-                'Departure time (airport local, e.g. 2026-08-20 14:30)',
-                semantic,
-                defaultIcon: Icons.access_time,
-                isPendingConfirm: hasAiResult && res?.resolvedDepartureTime?.utcInstant != null,
-                isTimeUnconfirmed: hasAiResult && res?.resolvedDepartureTime?.needsUserConfirmation == true,
-                isDataUnavailable: hasAiResult && res?.resolvedDepartureTime?.utcInstant == null,
+            LabeledField(
+              'Departure, airport local time',
+              child: TextFormField(
+                controller: depTimeCtrl,
+                decoration: _buildDeco(
+                  semantic,
+                  hint: 'e.g. 2026-08-20 14:30',
+                  isPendingConfirm: hasAiResult && res?.resolvedDepartureTime?.utcInstant != null,
+                  isTimeUnconfirmed: hasAiResult && res?.resolvedDepartureTime?.needsUserConfirmation == true,
+                  isDataUnavailable: hasAiResult && res?.resolvedDepartureTime?.utcInstant == null,
+                ),
+                enabled: !isLoading,
+                validator: _timeValidator,
               ),
-              enabled: !isLoading,
-              validator: _timeValidator,
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: arrTimeCtrl,
-              decoration: _buildDeco(
-                'Arrival time (airport local, e.g. 2026-08-20 17:00)',
-                semantic,
-                defaultIcon: Icons.access_time_filled,
-                isPendingConfirm: hasAiResult && res?.resolvedArrivalTime?.utcInstant != null,
-                isTimeUnconfirmed: hasAiResult && res?.resolvedArrivalTime?.needsUserConfirmation == true,
-                isDataUnavailable: hasAiResult && res?.resolvedArrivalTime?.utcInstant == null,
+            LabeledField(
+              'Arrival, airport local time',
+              child: TextFormField(
+                controller: arrTimeCtrl,
+                decoration: _buildDeco(
+                  semantic,
+                  hint: 'e.g. 2026-08-20 14:30',
+                  isPendingConfirm: hasAiResult && res?.resolvedArrivalTime?.utcInstant != null,
+                  isTimeUnconfirmed: hasAiResult && res?.resolvedArrivalTime?.needsUserConfirmation == true,
+                  isDataUnavailable: hasAiResult && res?.resolvedArrivalTime?.utcInstant == null,
+                ),
+                enabled: !isLoading,
+                validator: _timeValidator,
               ),
-              enabled: !isLoading,
-              validator: _timeValidator,
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: confCodeCtrl,
-              decoration: _buildDeco(
-                'Confirmation Code (Ref #)',
-                semantic,
-                defaultIcon: Icons.confirmation_number_outlined,
-                isPendingConfirm: hasAiResult && res?.confirmationCode?.value != null,
+            LabeledField(
+              'Confirmation code',
+              child: TextFormField(
+                controller: confCodeCtrl,
+                decoration: _buildDeco(
+                  semantic,
+                  isPendingConfirm: hasAiResult && res?.confirmationCode?.value != null,
+                ),
+                enabled: !isLoading,
               ),
-              enabled: !isLoading,
             ),
           ],
         ),

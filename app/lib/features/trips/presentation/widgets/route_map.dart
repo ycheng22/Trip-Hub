@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/semantic_colors.dart';
 import '../../../../data/remote/dto/external_dtos.dart';
 import '../../providers/external_data_provider.dart';
 
@@ -28,6 +29,7 @@ class RouteMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final semantic = theme.extension<SemanticColors>()!;
     final codes = {for (final l in legs) ...[l.$1, l.$2]}.toList()..sort();
     if (codes.isEmpty) return const SizedBox.shrink();
     final airportsAsync = ref.watch(airportsProvider(codes.join(',')));
@@ -60,13 +62,14 @@ class RouteMap extends ConsumerWidget {
                   painter: _RouteMapPainter(
                     polygons: snap.data!,
                     legs: [for (final l in resolved) (byCode[l.$1]!, byCode[l.$2]!)],
-                    water: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-                    land: theme.colorScheme.surfaceContainerHighest,
-                    coast: theme.colorScheme.outline,
+                    water: semantic.mapWater,
+                    land: semantic.mapLand,
+                    coast: semantic.mapCoast,
                     route: theme.colorScheme.primary,
-                    labelStyle: theme.textTheme.labelSmall!.copyWith(
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
+                    returnRoute: semantic.mapReturn,
+                    labelStyle: theme.textTheme.labelMedium!.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -82,7 +85,7 @@ class RouteMap extends ConsumerWidget {
 class _RouteMapPainter extends CustomPainter {
   final List<List<Offset>> polygons;
   final List<(AirportDto, AirportDto)> legs;
-  final Color water, land, coast, route;
+  final Color water, land, coast, route, returnRoute;
   final TextStyle labelStyle;
 
   _RouteMapPainter({
@@ -92,6 +95,7 @@ class _RouteMapPainter extends CustomPainter {
     required this.land,
     required this.coast,
     required this.route,
+    required this.returnRoute,
     required this.labelStyle,
   });
 
@@ -152,11 +156,14 @@ class _RouteMapPainter extends CustomPainter {
     }
 
     final routePaint = Paint()
-      ..color = route
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
+    final flown = <(String, String)>{};
     for (final (from, to) in legs) {
+      // A leg back along an earlier one is drawn as a dotted return.
+      final isReturn = flown.contains((to.iata, from.iata));
+      flown.add((from.iata, to.iata));
       final a = project(lngOf(from.lng), from.lat);
       final b = project(lngOf(to.lng), to.lat);
       final mid = (a + b) / 2;
@@ -165,22 +172,42 @@ class _RouteMapPainter extends CustomPainter {
       // so an outbound/return pair bows to opposite sides instead of overlapping.
       final normal = Offset(d.dy, -d.dx) * 0.2;
       final ctrl = mid + normal;
-      canvas.drawPath(
-        Path()
-          ..moveTo(a.dx, a.dy)
-          ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy),
-        routePaint,
-      );
+      final path = Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
+      if (!isReturn) {
+        canvas.drawPath(path, routePaint..color = route);
+      } else {
+        routePaint.color = returnRoute;
+        for (final m in path.computeMetrics()) {
+          for (var d = 0.0; d < m.length; d += 7) {
+            canvas.drawPath(m.extractPath(d, d + 1), routePaint);
+          }
+        }
+      }
     }
 
-    final dotPaint = Paint()..color = route;
+    final dotFill = Paint()..color = Colors.white;
+    final dotRing = Paint()
+      ..color = route
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
     for (final a in airports) {
       final p = project(lngOf(a.lng), a.lat);
-      canvas.drawCircle(p, 4, dotPaint);
+      canvas.drawCircle(p, 6, dotFill);
+      canvas.drawCircle(p, 6, dotRing);
       final tp = TextPainter(text: TextSpan(text: a.iata, style: labelStyle), textDirection: TextDirection.ltr)
         ..layout();
-      final dx = (p.dx + 6 + tp.width > size.width) ? p.dx - 6 - tp.width : p.dx + 6;
-      tp.paint(canvas, Offset(dx, p.dy - tp.height - 2));
+      // Beside the dot, on the side away from the route; under it when that side has no room.
+      final left = p.dx < size.width / 2;
+      final dx = left ? p.dx - 12 - tp.width : p.dx + 12;
+      final fits = dx >= 4 && dx + tp.width <= size.width - 4;
+      tp.paint(
+        canvas,
+        fits
+            ? Offset(dx, p.dy - tp.height / 2)
+            : Offset((p.dx - tp.width / 2).clamp(4, size.width - tp.width - 4), p.dy + 9),
+      );
     }
   }
 

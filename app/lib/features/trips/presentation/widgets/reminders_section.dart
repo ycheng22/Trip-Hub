@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/semantic_colors.dart';
 import '../../../../core/time/zoned_time.dart';
@@ -35,16 +36,16 @@ class RemindersSection extends ConsumerWidget {
     Widget chip(ReminderItem item) {
       final (IconData icon, String text, Color color) = switch (item.state) {
         ReminderState.scheduled => unsupported
-            ? (Icons.schedule, 'Planned', semantic.dataUnavailable)
-            : (Icons.notifications_active_outlined, 'Scheduled', semantic.statusNormal),
-        ReminderState.passed => (Icons.history, 'Passed', semantic.dataUnavailable),
+            ? (AppIcons.clock, 'Planned', semantic.dataUnavailable)
+            : (AppIcons.bellRing, 'Scheduled', semantic.statusNormal),
+        ReminderState.passed => (AppIcons.history, 'Passed', semantic.dataUnavailable),
         ReminderState.timeUnconfirmed => (
-            Icons.warning_amber_rounded,
+            AppIcons.triangleAlert,
             'Time unconfirmed, reminder not set',
             semantic.timeUnconfirmed
           ),
         ReminderState.permissionMissing => (
-            Icons.notifications_off_outlined,
+            AppIcons.bellOff,
             'Notifications are off',
             theme.colorScheme.error
           ),
@@ -65,8 +66,8 @@ class RemindersSection extends ConsumerWidget {
         initiallyExpanded: true,
         shape: const Border(),
         collapsedShape: const Border(),
-        leading: Icon(Icons.notifications_outlined, color: theme.colorScheme.primary),
-        title: Text('Reminders', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        leading: Icon(AppIcons.bell, color: theme.colorScheme.secondary),
+        title: Text('Reminders', style: theme.textTheme.titleMedium),
         childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -82,7 +83,7 @@ class RemindersSection extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                icon: const Icon(AppIcons.bellRing, size: 18),
                 label: const Text('Enable notifications'),
                 onPressed: () async {
                   final service = ref.read(notificationServiceProvider);
@@ -106,20 +107,30 @@ class RemindersSection extends ConsumerWidget {
             for (final item in items)
               InkWell(
                 onTap: item.state == ReminderState.timeUnconfirmed ? () => onOpenCard(item.cardId) : null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: theme.colorScheme.surfaceContainerHighest))),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        margin: const EdgeInsets.only(top: 7, right: 10),
+                        decoration: BoxDecoration(
+                          color: item.isDeadline ? semantic.deadlineDot : theme.colorScheme.secondary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              item.subject.isEmpty ? item.title : '${item.title} · ${item.subject}',
+                              item.subject.isEmpty ? item.title : '${item.title}, ${item.subject}',
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: item.isDeadline ? semantic.deadlineCriticalHighlight : null,
+                                color: item.isDeadline ? semantic.deadlineCriticalHighlight : theme.colorScheme.primary,
                               ),
                             ),
                             Text(formatZoned(item.triggerUtc, item.zone),

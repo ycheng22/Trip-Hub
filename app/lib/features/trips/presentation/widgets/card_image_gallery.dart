@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/repositories/card_repository_impl.dart' show cardImagesDaoProvider;
 import 'stored_image.dart';
@@ -38,10 +39,10 @@ class CardImageGallery extends ConsumerWidget {
 
     return async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => message(Icons.broken_image_outlined, 'Could not load images'),
+      error: (_, _) => message(AppIcons.imageOff, 'Could not load images'),
       data: (paths) {
         if (paths.isEmpty) {
-          return message(Icons.photo_outlined, 'No original images yet. Scan a ticket to add one.');
+          return message(AppIcons.image, 'No original images yet. Scan a ticket to add one.');
         }
         return PageView.builder(
           itemCount: paths.length,
@@ -53,7 +54,7 @@ class CardImageGallery extends ConsumerWidget {
                   child: InteractiveViewer(
                     child: StoredImage(
                       paths[i],
-                      missing: message(Icons.image_not_supported_outlined, 'Image no longer on this device'),
+                      missing: message(AppIcons.imageOff, 'Image no longer on this device'),
                     ),
                   ),
                 ),

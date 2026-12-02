@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/semantic_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../auth/providers/auth_provider.dart';
 import 'demo_provider.dart';
 
@@ -31,22 +31,26 @@ class DemoBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(isDemoProvider)) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final semantic = theme.extension<SemanticColors>()!;
+    final color = theme.colorScheme.onPrimaryContainer;
     return Material(
-      color: semantic.noteBlueBase,
+      color: theme.colorScheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.xs),
         child: Row(
           children: [
-            Icon(Icons.science_outlined, size: 18, color: semantic.noteBlueText),
+            Icon(AppIcons.flaskConical, size: 18, color: color),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                'Demo: your private sandbox, deleted after 7 days',
-                style: theme.textTheme.bodySmall?.copyWith(color: semantic.noteBlueText),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  'Demo: your private sandbox, deleted after 7 days',
+                  style: theme.textTheme.bodySmall?.copyWith(color: color, height: 19 / 15),
+                ),
               ),
             ),
             TextButton(
+              style: TextButton.styleFrom(textStyle: theme.textTheme.labelMedium),
               onPressed: () async {
                 if (!await confirmLeaveDemo(context, title: 'Start over?', action: 'Start over')) return;
                 if (!context.mounted) return;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/semantic_colors.dart';
 import '../../../../core/time/zoned_time.dart';
@@ -9,7 +10,7 @@ import '../../providers/minute_ticker_provider.dart';
 import '../../services/next_up_calculator.dart';
 import '../../services/trip_zones.dart';
 
-/// "Bag drop closes · 5:12 PM EST · in 52 min" — the next thing the traveler has to do.
+/// "Bag drop closes, 5:12 PM EST, in 52 min" — the next thing the traveler has to do.
 class NextUpBanner extends ConsumerWidget {
   final String tripId;
   final List<TripCard> cards;
@@ -18,11 +19,11 @@ class NextUpBanner extends ConsumerWidget {
   const NextUpBanner({super.key, required this.tripId, required this.cards, required this.onOpenCard});
 
   static IconData _icon(NextUpKind k) => switch (k) {
-        NextUpKind.checkIn => Icons.how_to_reg_outlined,
-        NextUpKind.bagDrop => Icons.luggage_outlined,
-        NextUpKind.departure => Icons.flight_takeoff,
-        NextUpKind.carPickup || NextUpKind.carReturn => Icons.directions_car_outlined,
-        NextUpKind.hotelCheckIn || NextUpKind.hotelCheckOut => Icons.hotel_outlined,
+        NextUpKind.checkIn => AppIcons.userCheck,
+        NextUpKind.bagDrop => AppIcons.luggage,
+        NextUpKind.departure => AppIcons.planeTakeoff,
+        NextUpKind.carPickup || NextUpKind.carReturn => AppIcons.car,
+        NextUpKind.hotelCheckIn || NextUpKind.hotelCheckOut => AppIcons.bed,
       };
 
   @override
@@ -35,50 +36,64 @@ class NextUpBanner extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final semantic = theme.extension<SemanticColors>()!;
-    final bg = next.isDeadline ? semantic.deadlineCriticalBase : theme.colorScheme.primaryContainer;
-    final fg = next.isDeadline ? semantic.deadlineCriticalHighlight : theme.colorScheme.onPrimaryContainer;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final tint = next.isDeadline ? semantic.deadlineCriticalBase : semantic.countdownBase;
+    final accent = next.isDeadline ? semantic.deadlineCriticalHighlight : semantic.countdownHighlight;
 
     return Card(
       margin: const EdgeInsets.only(top: AppSpacing.md),
-      color: bg,
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-      child: InkWell(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
+        side: BorderSide(color: next.isDeadline ? accent : semantic.countdownBorder),
+      ),
+      child: InkWell(
         onTap: () => onOpenCard(next.cardId),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Row(
             children: [
-              Icon(_icon(next.kind), color: fg, size: 28),
-              const SizedBox(width: AppSpacing.md),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+                child: Icon(_icon(next.kind), color: accent, size: 22),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('NEXT UP', style: theme.textTheme.labelSmall?.copyWith(color: fg, letterSpacing: 1.2)),
+                    Text('Next up', style: theme.textTheme.labelMedium?.copyWith(color: muted)),
                     Text(next.title,
-                        style: theme.textTheme.titleMedium?.copyWith(color: fg, fontWeight: FontWeight.bold)),
-                    Text(
-                      '${formatZoned(next.atUtc, next.zone)} · ${formatCountdown(next.atUtc.difference(now))}',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: fg),
+                        style: theme.textTheme.titleMedium?.copyWith(color: next.isDeadline ? accent : null)),
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: '${formatZoned(next.atUtc, next.zone)}, '),
+                        TextSpan(
+                          text: formatCountdown(next.atUtc.difference(now)),
+                          style: TextStyle(color: accent, fontWeight: FontWeight.w700),
+                        ),
+                      ]),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                     ),
                     if (!next.confirmed)
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
                         child: Row(
                           children: [
-                            Icon(Icons.warning_amber_rounded, size: 16, color: semantic.timeUnconfirmed),
+                            Icon(AppIcons.triangleAlert, size: 16, color: semantic.timeUnconfirmed),
                             const SizedBox(width: AppSpacing.xs),
-                            Text('Time unconfirmed, reminder not set',
-                                style: theme.textTheme.bodySmall?.copyWith(color: semantic.timeUnconfirmed)),
+                            Flexible(
+                              child: Text('Time unconfirmed, reminder not set',
+                                  style: theme.textTheme.bodySmall?.copyWith(color: semantic.timeUnconfirmed)),
+                            ),
                           ],
                         ),
                       ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: fg),
+              Icon(AppIcons.chevronRight, size: 20, color: muted),
             ],
           ),
         ),

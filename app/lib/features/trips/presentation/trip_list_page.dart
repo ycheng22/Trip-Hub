@@ -1,4 +1,8 @@
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/dusk_sky.dart';
+import '../../../core/widgets/elements.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,15 +36,16 @@ class TripListPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Trips'),
+        titleSpacing: AppSpacing.lg,
+        title: Text('My trips', style: theme.textTheme.titleLarge),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(AppIcons.slidersHorizontal),
             tooltip: 'Settings',
             onPressed: () => context.push('/settings'),
           ),
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(AppIcons.logOut),
             tooltip: 'Log out',
             onPressed: () async {
               if (isDemo && !await confirmLeaveDemo(context, title: 'Leave the demo?', action: 'Leave')) return;
@@ -63,46 +68,55 @@ class TripListPage extends ConsumerWidget {
               final isExpired = trip.departureTime?.utcInstant != null &&
                   trip.departureTime!.utcInstant.isBefore(DateTime.now().toUtc());
 
-              final textColor = isExpired ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onSurface;
+              // Upcoming trips sit on the dusk sky, past ones on a plain card.
+              final titleColor = isExpired ? theme.colorScheme.onSurfaceVariant : Colors.white;
+              final textColor = isExpired ? theme.colorScheme.onSurfaceVariant : AppColors.skyInk;
 
               return Card(
                 // cardTheme sets margin to bottom: md, but we use ListView.separated here, 
                 // so let's clear card margin to avoid double spacing.
                 margin: EdgeInsets.zero,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  onTap: () {
-                    context.push('/trips/${trip.tripId}', extra: trip);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                trip.name ?? 'Unnamed Trip',
-                                style: theme.textTheme.titleMedium?.copyWith(color: textColor),
+                shape: isExpired
+                    ? null
+                    : RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+                child: _SkyIf(
+                  !isExpired,
+                  child: InkWell(
+                    onTap: () => context.push('/trips/${trip.tripId}', extra: trip),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 116),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.xs, 14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    trip.name ?? 'Unnamed Trip',
+                                    style: theme.textTheme.titleMedium?.copyWith(color: titleColor),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  _TripSubtitle(trip: trip, color: textColor, strong: titleColor),
+                                ],
                               ),
-                              const SizedBox(height: AppSpacing.sm),
-                              _TripSubtitle(trip: trip, color: textColor),
-                            ],
-                          ),
+                            ),
+                            IconButton(
+                              icon: Icon(AppIcons.trash2, size: 20, color: isExpired ? theme.colorScheme.error : Colors.white),
+                              tooltip: 'Delete trip',
+                              onPressed: () {
+                                saveOrExplain(
+                                  context,
+                                  () => ref.read(tripControllerProvider.notifier).deleteTrip(trip.tripId),
+                                  fallback: 'Could not delete. Please try again.',
+                                );
+                              },
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                          onPressed: () {
-                            saveOrExplain(
-                              context,
-                              () => ref.read(tripControllerProvider.notifier).deleteTrip(trip.tripId),
-                              fallback: 'Could not delete. Please try again.',
-                            );
-                          },
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -122,7 +136,7 @@ class TripListPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.cloud_off_outlined, size: 40, color: theme.colorScheme.onSurfaceVariant),
+                Icon(AppIcons.cloudOff, size: 40, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(height: AppSpacing.sm),
                 Text(apiErrorMessage(error, fallback: 'Could not load your trips.'), textAlign: TextAlign.center),
                 const SizedBox(height: AppSpacing.md),
@@ -142,21 +156,33 @@ class TripListPage extends ConsumerWidget {
         onPressed: () {
           context.push('/trips/new');
         },
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-        child: const Icon(Icons.add),
+        shape: const CircleBorder(),
+        tooltip: 'New trip',
+        child: const Icon(AppIcons.plus),
       ),
     );
   }
 }
 
+class _SkyIf extends StatelessWidget {
+  final bool sky;
+  final Widget child;
+
+  const _SkyIf(this.sky, {required this.child});
+
+  @override
+  Widget build(BuildContext context) => sky
+      ? DuskSky(scene: SkyScene.card, child: Material(type: MaterialType.transparency, child: child))
+      : child;
+}
 
 /// "CLT → LGA · Sep 4 – Sep 9, 2026 · in 12 days", derived from the trip's cached cards.
 class _TripSubtitle extends ConsumerWidget {
   final Trip trip;
   final Color color;
+  final Color strong;
 
-  const _TripSubtitle({required this.trip, required this.color});
+  const _TripSubtitle({required this.trip, required this.color, required this.strong});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -168,22 +194,28 @@ class _TripSubtitle extends ConsumerWidget {
     }
     final summary = summarizeTrip(trip, cards);
     final status = summary.statusLabel(DateTime.now().toUtc());
-    final parts = [summary.routeLabel, summary.dateRangeLabel].whereType<String>().toList();
+    final route = summary.routeLabel, dates = summary.dateRangeLabel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(parts.isEmpty ? 'No dates yet' : parts.join(' · '),
-            style: theme.textTheme.bodyLarge?.copyWith(color: color)),
+        Text.rich(
+          TextSpan(children: [
+            if (route != null)
+              TextSpan(text: route, style: TextStyle(fontWeight: FontWeight.w700, color: strong)),
+            if (route != null && dates != null) const TextSpan(text: '   '),
+            if (dates != null) TextSpan(text: dates),
+            if (route == null && dates == null) const TextSpan(text: 'No dates yet'),
+          ]),
+          style: theme.textTheme.bodyLarge?.copyWith(color: color),
+        ),
+        // Without a tag, keep the last line of text above the airplane.
+        if (status == null) const SizedBox(height: 36),
         if (status != null && status != 'past') ...[
           const SizedBox(height: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadius.chip),
-            ),
-            child: Text(status[0].toUpperCase() + status.substring(1),
-                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary)),
+          TagPill(
+            status[0].toUpperCase() + status.substring(1),
+            color: theme.colorScheme.primary,
+            background: theme.colorScheme.surface,
           ),
         ],
       ],

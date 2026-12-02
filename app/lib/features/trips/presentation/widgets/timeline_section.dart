@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/time/zoned_time.dart';
+import '../../../../core/widgets/elements.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/card.dart';
 import '../../services/timeline_builder.dart';
 
@@ -37,22 +40,30 @@ class TimelineSection extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
       child: Row(
         children: [
-          Text(text, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(text, style: theme.textTheme.titleSmall),
           if (chip != null) ...[
             const SizedBox(width: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
-              ),
-              child: Text(chip, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary)),
-            ),
+            TagPill(chip, color: theme.colorScheme.onPrimary, background: theme.colorScheme.primary),
           ],
         ],
       ),
     );
   }
+
+  /// A day's cards with a thin line joining their icons; the cards cover it, so it shows in the gaps.
+  Widget _linked(List<Widget> tiles) => Stack(
+        children: [
+          if (tiles.length > 1)
+            const Positioned(
+              left: 34,
+              top: AppSpacing.xxl,
+              bottom: AppSpacing.xxl,
+              width: 2,
+              child: ColoredBox(color: AppColors.sky),
+            ),
+          Column(children: tiles),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +77,7 @@ class TimelineSection extends StatelessWidget {
     List<Widget> dayWidgets(List<TimelineDay> days) => [
           for (final d in days) ...[
             _heading(context, DateFormat('EEE, MMM d').format(d.date), chip: d.isPast ? null : _relativeLabel(d)),
-            ...d.entries.map((e) => buildTile(e.card)),
+            _linked(d.entries.map((e) => buildTile(e.card)).toList()),
           ],
         ];
 
@@ -76,12 +87,11 @@ class TimelineSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Itinerary ($upcomingCount)',
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            Text('Itinerary ($upcomingCount)', style: theme.textTheme.titleLarge),
             TextButton.icon(
               onPressed: onAddItem,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Item'),
+              icon: const Icon(AppIcons.plus),
+              label: const Text('Add item'),
             ),
           ],
         ),
@@ -97,8 +107,12 @@ class TimelineSection extends StatelessWidget {
         if (past.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           ExpansionTile(
-            title: Text('Past Items ($pastCount)', style: theme.textTheme.titleMedium),
+            title: Text('Past items ($pastCount)', style: theme.textTheme.titleMedium),
             initiallyExpanded: false,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            tilePadding: EdgeInsets.zero,
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: dayWidgets(past),
           ),
         ],

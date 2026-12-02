@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-/// Navigate / Uber / Lyft / Call buttons for a place. Renders nothing without an address or phone.
+/// Navigate (main), Uber, Lyft and Call (icon) buttons for a place. Renders nothing without an address or phone.
 class PlaceActions extends StatelessWidget {
   final String? address;
   final String? phone;
@@ -35,44 +36,66 @@ class PlaceActions extends StatelessWidget {
     if (!_hasAddress && !_hasPhone) return const SizedBox.shrink();
     final enc = _hasAddress ? Uri.encodeQueryComponent(address!.trim()) : '';
 
-    Widget action(IconData icon, String label, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.xs),
-          child: OutlinedButton.icon(
-            onPressed: onTap,
-            icon: Icon(icon, size: 16),
-            label: Text(label),
-            style: OutlinedButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              textStyle: Theme.of(context).textTheme.labelMedium,
-            ),
+    final label = Theme.of(context).textTheme.labelMedium;
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.row));
+    const size = Size(44, 44);
+    const padding = EdgeInsets.symmetric(horizontal: 7);
+    const density = VisualDensity.standard;
+
+    Widget outlined(Widget child, VoidCallback onTap, {EdgeInsets pad = padding}) => OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            minimumSize: size,
+            padding: pad,
+            shape: shape,
+            visualDensity: density,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            textStyle: label,
           ),
+          child: child,
         );
 
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            if (_hasAddress) ...[
-              action(Icons.directions, 'Navigate', () => _open(context, [
-                    'https://www.google.com/maps/search/?api=1&query=$enc',
-                  ], address!)),
-              action(Icons.local_taxi, 'Uber', () => _open(context, [
-                    if (!kIsWeb) 'uber://?action=setPickup&pickup=my_location&dropoff[formatted_address]=$enc',
-                    'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=$enc',
-                  ], address!)),
-              action(Icons.local_taxi_outlined, 'Lyft', () => _open(context, [
-                    if (!kIsWeb) 'lyft://ridetype?id=lyft',
-                    'https://ride.lyft.com/',
-                  ], address!)),
-            ],
-            if (_hasPhone)
-              action(Icons.call, 'Call', () => _open(context, ['tel:${phone!.trim()}'], phone!)),
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 5,
+        runSpacing: 6,
+        children: [
+          if (_hasAddress) ...[
+            FilledButton.icon(
+              onPressed: () => _open(context, [
+                'https://www.google.com/maps/search/?api=1&query=$enc',
+              ], address!),
+              icon: const Icon(AppIcons.navigation, size: 16),
+              label: const Text('Navigate'),
+              style: FilledButton.styleFrom(
+                minimumSize: size,
+                padding: padding,
+                shape: shape,
+                visualDensity: density,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: label,
+              ),
+            ),
+            outlined(const Text('Uber'), () => _open(context, [
+                  if (!kIsWeb) 'uber://?action=setPickup&pickup=my_location&dropoff[formatted_address]=$enc',
+                  'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=$enc',
+                ], address!)),
+            outlined(const Text('Lyft'), () => _open(context, [
+                  if (!kIsWeb) 'lyft://ridetype?id=lyft',
+                  'https://ride.lyft.com/',
+                ], address!)),
           ],
-        ),
+          if (_hasPhone)
+            Tooltip(
+              message: 'Call',
+              child: outlined(
+                const Icon(AppIcons.phone, size: 17, semanticLabel: 'Call'),
+                () => _open(context, ['tel:${phone!.trim()}'], phone!),
+                pad: EdgeInsets.zero,
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -1,0 +1,63 @@
+import 'package:flutter/widgets.dart';
+
+/// The app's line icons: a small subset of Lucide (ISC license, see assets/fonts/LUCIDE-LICENSE.txt).
+abstract final class AppIcons {
+  static const _family = 'TripHubIcons';
+
+  static const IconData plane = IconData(0xe1de, fontFamily: _family);
+  static const IconData planeTakeoff = IconData(0xe3d2, fontFamily: _family);
+  static const IconData planeLanding = IconData(0xe3d1, fontFamily: _family);
+  static const IconData bed = IconData(0xe2c1, fontFamily: _family);
+  static const IconData car = IconData(0xe1d5, fontFamily: _family);
+  static const IconData squareParking = IconData(0xe3cf, fontFamily: _family);
+  static const IconData mapPin = IconData(0xe111, fontFamily: _family);
+  static const IconData briefcase = IconData(0xe062, fontFamily: _family);
+  static const IconData plus = IconData(0xe13d, fontFamily: _family);
+  static const IconData x = IconData(0xe1b2, fontFamily: _family);
+  static const IconData arrowLeft = IconData(0xe048, fontFamily: _family);
+  static const IconData arrowRight = IconData(0xe049, fontFamily: _family);
+  static const IconData chevronRight = IconData(0xe06f, fontFamily: _family);
+  static const IconData penLine = IconData(0xe130, fontFamily: _family);
+  static const IconData share = IconData(0xe155, fontFamily: _family);
+  static const IconData ellipsisVertical = IconData(0xe0b7, fontFamily: _family);
+  static const IconData bell = IconData(0xe059, fontFamily: _family);
+  static const IconData bellOff = IconData(0xe05a, fontFamily: _family);
+  static const IconData bellRing = IconData(0xe224, fontFamily: _family);
+  static const IconData listChecks = IconData(0xe1d0, fontFamily: _family);
+  static const IconData clock = IconData(0xe087, fontFamily: _family);
+  static const IconData history = IconData(0xe1f5, fontFamily: _family);
+  static const IconData userCheck = IconData(0xe1a0, fontFamily: _family);
+  static const IconData luggage = IconData(0xe2ca, fontFamily: _family);
+  static const IconData calendar = IconData(0xe063, fontFamily: _family);
+  static const IconData tag = IconData(0xe17f, fontFamily: _family);
+  static const IconData navigation = IconData(0xe123, fontFamily: _family);
+  static const IconData phone = IconData(0xe133, fontFamily: _family);
+  static const IconData sun = IconData(0xe178, fontFamily: _family);
+  static const IconData cloud = IconData(0xe088, fontFamily: _family);
+  static const IconData cloudSun = IconData(0xe216, fontFamily: _family);
+  static const IconData cloudFog = IconData(0xe214, fontFamily: _family);
+  static const IconData snowflake = IconData(0xe165, fontFamily: _family);
+  static const IconData cloudLightning = IconData(0xe08c, fontFamily: _family);
+  static const IconData droplet = IconData(0xe0b4, fontFamily: _family);
+  static const IconData cloudOff = IconData(0xe08d, fontFamily: _family);
+  static const IconData circleCheckBig = IconData(0xe07c, fontFamily: _family);
+  static const IconData triangleAlert = IconData(0xe193, fontFamily: _family);
+  static const IconData circleQuestionMark = IconData(0xe082, fontFamily: _family);
+  static const IconData circleAlert = IconData(0xe077, fontFamily: _family);
+  static const IconData flaskConical = IconData(0xe0d5, fontFamily: _family);
+  static const IconData slidersHorizontal = IconData(0xe29a, fontFamily: _family);
+  static const IconData logOut = IconData(0xe10e, fontFamily: _family);
+  static const IconData trash2 = IconData(0xe18e, fontFamily: _family);
+  static const IconData circlePlay = IconData(0xe080, fontFamily: _family);
+  static const IconData sparkle = IconData(0xe482, fontFamily: _family);
+  static const IconData image = IconData(0xe0f6, fontFamily: _family);
+  static const IconData camera = IconData(0xe064, fontFamily: _family);
+  static const IconData ticket = IconData(0xe20f, fontFamily: _family);
+  static const IconData checkCheck = IconData(0xe392, fontFamily: _family);
+  static const IconData arrowLeftRight = IconData(0xe24a, fontFamily: _family);
+  static const IconData coffee = IconData(0xe096, fontFamily: _family);
+  static const IconData bus = IconData(0xe1d4, fontFamily: _family);
+  static const IconData thermometer = IconData(0xe186, fontFamily: _family);
+  static const IconData imageOff = IconData(0xe1c0, fontFamily: _family);
+  static const IconData globe = IconData(0xe0e8, fontFamily: _family);
+}

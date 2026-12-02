@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../data/repositories/card_repository_impl.dart' show cardImagesDaoProvider;
 import 'stored_image.dart';
@@ -43,10 +44,10 @@ class CardImageStrip extends ConsumerWidget {
     Widget thumb(String relPath) => Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.chip),
+            borderRadius: BorderRadius.circular(AppRadius.row),
             onTap: () => showCardImage(context, relPath),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.chip),
+              borderRadius: BorderRadius.circular(AppRadius.row),
               child: SizedBox(
                 width: 84,
                 height: 84,
@@ -56,7 +57,7 @@ class CardImageStrip extends ConsumerWidget {
                   cacheWidth: 252,
                   missing: ColoredBox(
                     color: theme.colorScheme.surfaceContainerHighest,
-                    child: Icon(Icons.image_not_supported_outlined, color: theme.colorScheme.onSurfaceVariant),
+                    child: Icon(AppIcons.imageOff, color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -71,19 +72,19 @@ class CardImageStrip extends ConsumerWidget {
         children: [
           ...paths.map(thumb),
           InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.chip),
+            borderRadius: BorderRadius.circular(AppRadius.row),
             onTap: onAdd,
             child: Container(
               width: 84,
               height: 84,
               decoration: BoxDecoration(
                 border: Border.all(color: theme.colorScheme.outline),
-                borderRadius: BorderRadius.circular(AppRadius.chip),
+                borderRadius: BorderRadius.circular(AppRadius.row),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.add_a_photo_outlined, color: theme.colorScheme.primary),
+                  Icon(AppIcons.camera, color: theme.colorScheme.primary),
                   const SizedBox(height: 4),
                   Text('Add photo', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary)),
                 ],

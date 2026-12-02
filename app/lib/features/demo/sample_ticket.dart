@@ -4,6 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
+
 enum SampleTicket {
   boardingPass('Boarding pass'),
   roundTrip('Round-trip itinerary');
@@ -13,8 +17,8 @@ enum SampleTicket {
 }
 
 const _size = Size(1200, 700);
-const _navy = Color(0xFF0B2545);
-const _grey = Color(0xFF5B6675);
+const _navy = AppColors.deep;
+const _grey = AppColors.muted;
 
 /// Draws a fictional ticket as a PNG. Dates are always in the future, so a scan never looks stale.
 Future<Uint8List> renderSampleTicket(SampleTicket kind, DateTime today) async {
@@ -27,7 +31,12 @@ Future<Uint8List> renderSampleTicket(SampleTicket kind, DateTime today) async {
     (TextPainter(
       text: TextSpan(
         text: s,
-        style: TextStyle(fontSize: size, color: color, fontWeight: bold ? FontWeight.bold : FontWeight.normal),
+        style: TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: size,
+          color: color,
+          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+        ),
       ),
       textDirection: ui.TextDirection.ltr,
     )..layout())
@@ -117,12 +126,18 @@ Future<Uint8List?> pickSampleTicket(BuildContext context) async {
                 button: true,
                 label: 'Use sample: ${kind.label}',
                 child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.row),
                   onTap: () => Navigator.pop(ctx, png),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(border: Border.all(color: Theme.of(ctx).colorScheme.outline)),
-                    child: ConstrainedBox(
+                  child: Center(
+                    child: Container(
                       constraints: const BoxConstraints(maxHeight: 200),
-                      child: Image.memory(png, fit: BoxFit.contain),
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.row)),
+                      foregroundDecoration: BoxDecoration(
+                        border: Border.all(color: Theme.of(ctx).colorScheme.outline),
+                        borderRadius: BorderRadius.circular(AppRadius.row),
+                      ),
+                      child: AspectRatio(aspectRatio: _size.aspectRatio, child: Image.memory(png, fit: BoxFit.cover)),
                     ),
                   ),
                 ),

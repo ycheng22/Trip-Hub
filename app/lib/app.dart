@@ -1,4 +1,4 @@
-﻿import 'core/theme/theme_provider.dart';
+import 'core/theme/theme_provider.dart';
 import 'core/widgets/app_frame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,7 +115,15 @@ class TripHubApp extends ConsumerWidget {
       title: 'TripHub',
       theme: theme,
       routerConfig: router,
-      builder: (context, child) => AppFrame(child: child!),
+      // Login fills the window; every other page is a centered column on wide screens.
+      builder: (context, child) => ListenableBuilder(
+        listenable: router.routerDelegate,
+        builder: (context, child) => AppFrame(
+          fullBleed: router.routerDelegate.currentConfiguration.uri.path == '/login',
+          child: child!,
+        ),
+        child: child,
+      ),
     );
   }
 }

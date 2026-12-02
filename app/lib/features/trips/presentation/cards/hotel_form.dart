@@ -1,4 +1,6 @@
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/elements.dart';
 import '../../../../core/widgets/save_or_explain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,16 +106,16 @@ class _HotelFormPageState extends ConsumerState<HotelFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existingCard == null ? 'Add Hotel' : 'Edit Hotel'),
+        title: Text(widget.existingCard == null ? 'Add hotel' : 'Edit hotel'),
         actions: [
           if (widget.existingCard != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(AppIcons.trash2, color: theme.colorScheme.error),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Hotel?'),
+                    title: const Text('Delete hotel?'),
                     content: const Text('Are you sure you want to delete this hotel booking?'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -143,75 +145,73 @@ class _HotelFormPageState extends ConsumerState<HotelFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            TextFormField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Hotel Name *',
-                prefixIcon: Icon(Icons.hotel),
-              ),
-              validator: (val) => val == null || val.trim().isEmpty ? 'Please enter hotel name' : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _addressCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Address',
-                prefixIcon: Icon(Icons.location_on_outlined),
+            LabeledField(
+              'Hotel name *',
+              child: TextFormField(
+                controller: _nameCtrl,
+                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter hotel name' : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _confirmationCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Confirmation Code',
-                prefixIcon: Icon(Icons.confirmation_number_outlined),
+            LabeledField(
+              'Address',
+              child: TextFormField(
+                controller: _addressCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _phoneCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Phone Number',
-                prefixIcon: Icon(Icons.phone_outlined),
-              ),
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _checkIn.ctrl,
-              validator: ZonedTimeBox.validate,
-              decoration: InputDecoration(
-                labelText: _checkIn.label('Check-in'),
-                prefixIcon: Icon(Icons.login),
+            LabeledField(
+              'Confirmation code',
+              child: TextFormField(
+                controller: _confirmationCtrl,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _checkOut.ctrl,
-              validator: ZonedTimeBox.validate,
-              decoration: InputDecoration(
-                labelText: _checkOut.label('Check-out'),
-                prefixIcon: Icon(Icons.logout),
+            LabeledField(
+              'Phone number',
+              child: TextFormField(
+                controller: _phoneCtrl,
+                keyboardType: TextInputType.phone,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              _checkIn.label('Check-in'),
+              child: TextFormField(
+                controller: _checkIn.ctrl,
+                validator: ZonedTimeBox.validate,
+                decoration: const InputDecoration(hintText: ZonedTimeBox.hint),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              _checkOut.label('Check-out'),
+              child: TextFormField(
+                controller: _checkOut.ctrl,
+                validator: ZonedTimeBox.validate,
+                decoration: const InputDecoration(hintText: ZonedTimeBox.hint),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             SwitchListTile(
-              title: const Text('Includes Breakfast'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Includes breakfast'),
               value: _includesBreakfast,
               onChanged: (val) => setState(() => _includesBreakfast = val),
-              secondary: const Icon(Icons.free_breakfast_outlined),
+              secondary: const Icon(AppIcons.coffee),
             ),
             SwitchListTile(
-              title: const Text('Includes Parking'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Includes parking'),
               value: _includesParking,
               onChanged: (val) => setState(() => _includesParking = val),
-              secondary: const Icon(Icons.local_parking_outlined),
+              secondary: const Icon(AppIcons.squareParking),
             ),
             TimeConfirmSwitch(value: _timesConfirmed, onChanged: (v) => setState(() => _timesConfirmed = v)),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
               onPressed: _submit,
-              child: const Text('Save Hotel'),
+              child: const Text('Save hotel'),
             ),
           ],
         ),

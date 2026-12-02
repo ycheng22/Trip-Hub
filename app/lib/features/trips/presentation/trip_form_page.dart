@@ -1,4 +1,6 @@
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/elements.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -122,16 +124,16 @@ class _TripFormPageState extends ConsumerState<TripFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existingTrip == null ? 'New Trip' : 'Edit Trip'),
+        title: Text(widget.existingTrip == null ? 'New trip' : 'Edit trip'),
         actions: [
           if (widget.existingTrip != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(AppIcons.trash2, color: theme.colorScheme.error),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Trip?'),
+                    title: const Text('Delete trip?'),
                     content: const Text('Are you sure you want to delete this trip and all its items?'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -164,59 +166,57 @@ class _TripFormPageState extends ConsumerState<TripFormPage> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
-                  TextFormField(
-                    controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Trip Name *',
-                      prefixIcon: Icon(Icons.card_travel),
-                      hintText: 'e.g. Summer Vacation, Tokyo Tech Tour',
+                  LabeledField(
+                    'Trip name *',
+                    child: TextFormField(
+                      controller: _nameCtrl,
+                      decoration: const InputDecoration(hintText: 'e.g. Summer Vacation, Tokyo Tech Tour'),
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a trip name' : null,
                     ),
-                    validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a trip name' : null,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
-                    controller: _destCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Destination *',
-                      prefixIcon: Icon(Icons.location_on_outlined),
-                      hintText: 'e.g. Tokyo, Japan / Paris, France',
+                  LabeledField(
+                    'Destination *',
+                    child: TextFormField(
+                      controller: _destCtrl,
+                      decoration: const InputDecoration(hintText: 'e.g. Tokyo, Japan / Paris, France'),
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a destination' : null,
                     ),
-                    validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a destination' : null,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Trip Dates (Optional)', style: theme.textTheme.titleSmall),
+                          Text('Trip dates (optional)', style: theme.textTheme.titleMedium),
                           const SizedBox(height: AppSpacing.sm),
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.flight_takeoff),
-                            title: const Text('Departure Date'),
+                            leading: const Icon(AppIcons.planeTakeoff),
+                            title: const Text('Departure date'),
                             subtitle: Text(_departureDate != null ? dateFmt.format(_departureDate!) : 'Not set'),
                             trailing: _departureDate != null
                                 ? IconButton(
-                                    icon: const Icon(Icons.clear, size: 20),
+                                    icon: const Icon(AppIcons.x, size: 20),
                                     onPressed: () => setState(() => _departureDate = null),
                                   )
-                                : const Icon(Icons.calendar_today, size: 20),
+                                : const Icon(AppIcons.calendar, size: 20),
                             onTap: _pickDepartureDate,
                           ),
                           const Divider(height: 1),
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.flight_land),
-                            title: const Text('Return / End Date'),
+                            leading: const Icon(AppIcons.planeLanding),
+                            title: const Text('Return / end date'),
                             subtitle: Text(_arrivalDate != null ? dateFmt.format(_arrivalDate!) : 'Not set'),
                             trailing: _arrivalDate != null
                                 ? IconButton(
-                                    icon: const Icon(Icons.clear, size: 20),
+                                    icon: const Icon(AppIcons.x, size: 20),
                                     onPressed: () => setState(() => _arrivalDate = null),
                                   )
-                                : const Icon(Icons.calendar_today, size: 20),
+                                : const Icon(AppIcons.calendar, size: 20),
                             onTap: _pickArrivalDate,
                           ),
                         ],
@@ -226,7 +226,7 @@ class _TripFormPageState extends ConsumerState<TripFormPage> {
                   const SizedBox(height: AppSpacing.xxl),
                   FilledButton(
                     onPressed: _save,
-                    child: Text(widget.existingTrip == null ? 'Create Trip' : 'Save Changes'),
+                    child: Text(widget.existingTrip == null ? 'Create trip' : 'Save changes'),
                   ),
                 ],
               ),

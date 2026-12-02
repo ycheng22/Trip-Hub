@@ -1,4 +1,6 @@
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/elements.dart';
 import '../../../../core/widgets/save_or_explain.dart';
 import '../../../../domain/entities/card_labels.dart';
 import 'package:flutter/material.dart';
@@ -76,16 +78,16 @@ class _SpotFormPageState extends ConsumerState<SpotFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existingCard == null ? 'Add Spot / Attraction' : 'Edit Spot'),
+        title: Text(widget.existingCard == null ? 'Add spot / attraction' : 'Edit spot'),
         actions: [
           if (widget.existingCard != null)
             IconButton(
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(AppIcons.trash2, color: theme.colorScheme.error),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Spot?'),
+                    title: const Text('Delete spot?'),
                     content: const Text('Are you sure you want to delete this place/spot?'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -115,55 +117,53 @@ class _SpotFormPageState extends ConsumerState<SpotFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            TextFormField(
-              controller: _spotNameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Spot / Place Name *',
-                prefixIcon: Icon(Icons.place),
-              ),
-              validator: (val) => val == null || val.trim().isEmpty ? 'Please enter spot name' : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              initialValue: _category,
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                prefixIcon: Icon(Icons.category_outlined),
-              ),
-              items: [
-                for (final MapEntry(key: value, value: label) in spotCategoryLabels.entries)
-                  DropdownMenuItem(value: value, child: Text(label)),
-              ],
-              onChanged: (v) => setState(() => _category = v),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _addressCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Address / Location',
-                prefixIcon: Icon(Icons.location_on_outlined),
+            LabeledField(
+              'Spot / place name *',
+              child: TextFormField(
+                controller: _spotNameCtrl,
+                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter spot name' : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _notesCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Notes / Tips / Opening hours',
-                prefixIcon: Icon(Icons.notes_outlined),
+            LabeledField(
+              'Category',
+              child: DropdownButtonFormField<String>(
+                initialValue: _category,
+                style: theme.textTheme.bodyLarge,
+                items: [
+                  for (final MapEntry(key: value, value: label) in spotCategoryLabels.entries)
+                    DropdownMenuItem(value: value, child: Text(label)),
+                ],
+                onChanged: (v) => setState(() => _category = v),
               ),
-              maxLines: 3,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              'Address / location',
+              child: TextFormField(
+                controller: _addressCtrl,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            LabeledField(
+              'Notes / tips / opening hours',
+              child: TextFormField(
+                controller: _notesCtrl,
+                maxLines: 3,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             SwitchListTile(
-              title: const Text('Mark as Visited'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Mark as visited'),
               value: _hasVisited,
               onChanged: (val) => setState(() => _hasVisited = val),
-              secondary: const Icon(Icons.check_circle_outline),
+              secondary: const Icon(AppIcons.circleCheckBig),
             ),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
               onPressed: _submit,
-              child: const Text('Save Spot'),
+              child: const Text('Save spot'),
             ),
           ],
         ),

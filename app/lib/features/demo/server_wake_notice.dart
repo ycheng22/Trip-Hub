@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import 'server_wake_provider.dart';
 
@@ -29,7 +30,7 @@ class ServerWakeNotice extends ConsumerWidget {
       ServerWake.unreachable => Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.cloud_off_outlined, size: 16, color: theme.colorScheme.error),
+            Icon(AppIcons.cloudOff, size: 16, color: theme.colorScheme.error),
             const SizedBox(width: AppSpacing.sm),
             Flexible(child: Text('Server is not responding', style: style)),
             TextButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/semantic_colors.dart';
 import '../../../../domain/entities/checklist_item.dart';
@@ -82,11 +83,11 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
     final items = _items;
     final doneCount = items.where((i) => i.done).length;
 
-    (Color base, Color text)? palette(ChecklistColor? c) => switch (c) {
+    (Color base, Color text) palette(ChecklistColor? c) => switch (c) {
           ChecklistColor.red => (semantic.noteRedBase, semantic.noteRedText),
           ChecklistColor.amber => (semantic.noteAmberBase, semantic.noteAmberText),
           ChecklistColor.blue => (semantic.noteBlueBase, semantic.noteBlueText),
-          null => null,
+          null => (semantic.notePlainBase, semantic.notePlainText),
         };
 
     return Card(
@@ -95,19 +96,20 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
         initiallyExpanded: true,
         shape: const Border(),
         collapsedShape: const Border(),
-        leading: Icon(Icons.checklist_rtl, color: theme.colorScheme.primary),
-        title: Text('Checklist', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        subtitle: Text('$doneCount of ${items.length} done', style: theme.textTheme.bodySmall),
-        childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        leading: Icon(AppIcons.listChecks, color: theme.colorScheme.secondary),
+        title: Text('Checklist', style: theme.textTheme.titleMedium),
+        subtitle: Text('$doneCount of ${items.length} done', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
         children: [
           for (final item in items)
             Builder(builder: (context) {
               final colors = palette(item.color);
               return Container(
-                margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                margin: const EdgeInsets.only(bottom: 5),
+                constraints: const BoxConstraints(minHeight: 48),
                 decoration: BoxDecoration(
-                  color: colors?.$1,
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  color: colors.$1,
+                  borderRadius: BorderRadius.circular(AppRadius.row),
                 ),
                 child: Row(
                   children: [
@@ -117,20 +119,22 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
                           _commit([for (final i in items) i.id == item.id ? _touch(i, done: v ?? false) : i]),
                     ),
                     Expanded(
-                      child: Text(
-                        item.text,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors?.$2,
-                          decoration: item.done ? TextDecoration.lineThrough : null,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          item.text,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.$2,
+                            decoration: item.done ? TextDecoration.lineThrough : null,
+                            decorationColor: colors.$2,
+                          ),
                         ),
                       ),
                     ),
                     IconButton(
                       tooltip: 'Change color',
-                      icon: Icon(
-                        item.color == null ? Icons.label_outline : Icons.label,
-                        color: colors?.$2 ?? theme.colorScheme.onSurfaceVariant,
-                      ),
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(AppIcons.tag, size: 18, color: colors.$2),
                       onPressed: () {
                         final next = _nextColor(item.color);
                         _commit([
@@ -141,7 +145,8 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
                     ),
                     IconButton(
                       tooltip: 'Delete',
-                      icon: Icon(Icons.close, color: colors?.$2 ?? theme.colorScheme.onSurfaceVariant),
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(AppIcons.x, size: 17, color: colors.$2),
                       onPressed: () => _commit([for (final i in items) if (i.id != item.id) i]),
                     ),
                   ],
@@ -165,7 +170,18 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
                   decoration: const InputDecoration(hintText: 'Add item', counterText: ''),
                 ),
               ),
-              IconButton(icon: const Icon(Icons.add_circle_outline), tooltip: 'Add item', onPressed: _add),
+              const SizedBox(width: AppSpacing.sm),
+              IconButton(
+                icon: const Icon(AppIcons.plus, size: 20),
+                tooltip: 'Add item',
+                onPressed: _add,
+                style: IconButton.styleFrom(
+                  foregroundColor: theme.colorScheme.primary,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  minimumSize: const Size(48, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.row)),
+                ),
+              ),
             ],
           ),
         ],

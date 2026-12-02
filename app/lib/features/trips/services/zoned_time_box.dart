@@ -28,10 +28,12 @@ class ZonedTimeBox {
     if (e != null && e.ianaTimeZone == 'UTC') ctrl.text = formatLocalTime(e.utcInstant, derivedZone);
   }
 
-  /// "Check-in (EST local, e.g. 2026-09-04 15:00)" — shows "local" until the zone is known.
+  static const hint = 'e.g. 2026-09-04 15:00';
+
+  /// "Check-in, EST local time" — shows just "local time" until the zone is known.
   String label(String base) {
     final abbr = _derivedZone == null && _usesDerived ? 'local' : '${zoneAbbreviation(zone)} local';
-    return '$base ($abbr, e.g. 2026-09-04 15:00)';
+    return '$base, $abbr time';
   }
 
   TimeTriplet? toTriplet({required bool confirmed}) {
