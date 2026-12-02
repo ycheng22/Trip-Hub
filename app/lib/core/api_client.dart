@@ -38,7 +38,7 @@ Dio apiClient(Ref ref) {
       // Check if it's eligible for retry (GET or has opId)
       final isGet = options.method.toUpperCase() == 'GET';
       final hasOpId = options.data is Map && (options.data as Map).containsKey('op_id');
-      final isEligible = isGet || hasOpId;
+      final isEligible = (isGet || hasOpId) && options.extra['noRetry'] != true;
 
       // Do not retry 429
       if (e.response?.statusCode == 429) {

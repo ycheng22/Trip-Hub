@@ -107,7 +107,7 @@ final class WeatherProvider
     required WeatherFamily super.from,
     required (String, DateTime) super.argument,
   }) : super(
-         retry: null,
+         retry: noRetry,
          name: r'weatherProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -146,13 +146,13 @@ final class WeatherProvider
   }
 }
 
-String _$weatherHash() => r'228a357e9efe9a03fe0f1964b12b844578f248be';
+String _$weatherHash() => r'a10fa4af02f0a475695f21f85fe640d421c23d0d';
 
 final class WeatherFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<WeatherDto>, (String, DateTime)> {
   WeatherFamily._()
     : super(
-        retry: null,
+        retry: noRetry,
         name: r'weatherProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
@@ -181,7 +181,7 @@ final class FaaStatusProvider
     required FaaStatusFamily super.from,
     required String super.argument,
   }) : super(
-         retry: null,
+         retry: noRetry,
          name: r'faaStatusProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -221,13 +221,13 @@ final class FaaStatusProvider
   }
 }
 
-String _$faaStatusHash() => r'a4b52d66ec29876a31749a5aa3dfb2ff5561c34d';
+String _$faaStatusHash() => r'c96fec610e436e6cfb8adf6314e3ed4062dd3943';
 
 final class FaaStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<FaaStatusDto>, String> {
   FaaStatusFamily._()
     : super(
-        retry: null,
+        retry: noRetry,
         name: r'faaStatusProvider',
         dependencies: null,
         $allTransitiveDependencies: null,

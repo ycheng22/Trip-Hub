@@ -60,6 +60,9 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
   /// Reminders only fire for confirmed times; scans and new cards start unconfirmed.
   bool _timesConfirmed = false;
 
+  /// Turns on the bag drop deadline and its reminder.
+  bool _hasCheckedBag = false;
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +79,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
     _confCodeController = TextEditingController(text: card?.confirmationCode ?? '');
     _timesConfirmed = (card?.scheduledDeparture?.confirmedByUser ?? false) ||
         (card?.scheduledArrival?.confirmedByUser ?? false);
+    _hasCheckedBag = card?.hasCheckedBag ?? false;
 
     // Return flight controllers
     _retAirlineController = TextEditingController();
@@ -196,6 +200,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
           confirmationCode: _confCodeController.text.trim().isNotEmpty ? _confCodeController.text.trim() : null,
           scheduledDeparture: await _toTriplet(_depTimeController, _depAirportController.text),
           scheduledArrival: await _toTriplet(_arrTimeController, _arrAirportController.text),
+          hasCheckedBag: _hasCheckedBag,
         );
 
         // 2. Create Inbound / Return Flight Card
@@ -223,6 +228,7 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
           confirmationCode: retConfCode.isNotEmpty ? retConfCode : null,
           scheduledDeparture: await _toTriplet(_retDepTimeController, _retDepAirportController.text),
           scheduledArrival: await _toTriplet(_retArrTimeController, _retArrAirportController.text),
+          hasCheckedBag: _hasCheckedBag,
         );
 
         // Save both cards
@@ -237,17 +243,25 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
           context.pop();
         }
       } else {
-        // Single flight save
-        final newCard = FlightCard(
-          id: widget.existingCard?.id ?? '',
+        // Single flight save. An edit starts from the saved card so fields this form doesn't show
+        // (terminal, gate, seat, boarding group, passengers) are kept.
+        final base = widget.existingCard ??
+            FlightCard(
+              id: '',
+              tripId: widget.tripId,
+              userId: '',
+              cardType: 'Flight',
+              createdAt: now,
+              updatedAt: now,
+              schemaVersion: 1,
+              isDeleted: false,
+            );
+        final newCard = base.copyWith(
           tripId: widget.tripId,
-          userId: widget.existingCard?.userId ?? '',
-          cardType: 'Flight',
           direction: _direction,
-          createdAt: widget.existingCard?.createdAt ?? now,
           updatedAt: now,
-          schemaVersion: 1,
           isDeleted: false,
+          hasCheckedBag: _hasCheckedBag,
           airline: _airlineController.text.trim(),
           flightNumber: _flightNumberController.text.trim(),
           departureAirport: _depAirportController.text.trim(),
@@ -659,6 +673,13 @@ class _FlightFormPageState extends ConsumerState<FlightFormPage> {
             ],
 
             const SizedBox(height: AppSpacing.xl),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Checked bag'),
+              subtitle: const Text('Adds the bag drop deadline and a reminder.'),
+              value: _hasCheckedBag,
+              onChanged: (v) => setState(() => _hasCheckedBag = v),
+            ),
             TimeConfirmSwitch(value: _timesConfirmed, onChanged: (v) => setState(() => _timesConfirmed = v)),
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(

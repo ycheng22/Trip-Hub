@@ -25,8 +25,11 @@ class ExternalDataApi {
         .toList();
   }
 
+  /// Weather and FAA: the backend already retries the outside service, so a failure is shown at once.
+  static Options get _once => Options(extra: {'noRetry': true});
+
   Future<WeatherDto> weather(String iata, DateTime atUtc) async {
-    final response = await _dio.get('/api/v1/weather', queryParameters: {
+    final response = await _dio.get('/api/v1/weather', options: _once, queryParameters: {
       'iata': iata,
       'at': atUtc.toUtc().toIso8601String(),
     });
@@ -34,7 +37,7 @@ class ExternalDataApi {
   }
 
   Future<FaaStatusDto> faa(String iata) async {
-    final response = await _dio.get('/api/v1/faa/$iata');
+    final response = await _dio.get('/api/v1/faa/$iata', options: _once);
     return FaaStatusDto.fromJson(response.data['data'] as Map<String, dynamic>);
   }
 }
