@@ -31,7 +31,7 @@
 | 🛫 | **Airport status** | FAA delays and closures — a failed lookup is *never* shown as "normal" | FAA NAS feed | ✅ |
 | 🗺️ | **Route map** | Airports and legs on a bundled map, no map API | Natural Earth | ✅ |
 | 🅿️ | **Parking pin** | On return day: spot, note and photo of where you parked | device photos | ✅ |
-| ✅ | **Checklist** | Red / amber / blue notes: tick, recolor, add, delete | Firestore | ✅ |
+| ✅ | **Checklist** | Red / amber / teal notes: tick, recolor, add, delete | Firestore | ✅ |
 | 📍 | **Place buttons** | Navigate · Uber · Lyft · Call | deep links | ✅ |
 | 📴 | **Offline editing** | Edit without a connection, sync later | — | ⏳ later (Phase 4) |
 | 🌐 | **Public web demo** | A private sample trip per visitor, gone after 7 days | Anonymous auth + Firestore TTL | ✅ |
@@ -154,4 +154,5 @@ Full setup (Firebase, env vars, deploy): [docs/SETUP.md](docs/SETUP.md)
 | [docs/PROGRESS.md](docs/PROGRESS.md) | phase tracker and known gaps |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | system diagrams |
 | [UI_STRUCTURE.md](UI_STRUCTURE.md) | screens and navigation |
-| [docs/superpowers/specs/](docs/superpowers/specs/) | showcase design |
+| [docs/superpowers/specs/](docs/superpowers/specs/) | showcase design, Dusk theme design |
+| [docs/demo/src/](docs/demo/src/) | scripts that record the README screenshots, GIFs (`media.py`) and the 60 s video (`record.py` + `compose.py`) from the live demo |

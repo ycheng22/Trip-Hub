@@ -3,10 +3,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 H = os.path.dirname(os.path.abspath(__file__))
 W_, H_, FPS = 1920, 1080, 30
-NAVY, INK, MUTE, ORANGE, BG = (26, 79, 139), (18, 32, 50), (84, 100, 120), (224, 138, 44), (236, 242, 248)
-F = lambda s, b=False: ImageFont.truetype(rf"C:\Windows\Fonts\segoeui{'b' if b else ''}.ttf", s)
+# Dusk theme: Deep navy, grey text, peach accent, Mist background; IBM Plex Sans from the app.
+NAVY, INK, MUTE, ORANGE, BG = (31, 68, 104), (31, 68, 104), (63, 76, 90), (224, 163, 142), (230, 239, 246)
+APP = os.path.join(H, "..", "..", "..", "app")
+F = lambda s, b=False: ImageFont.truetype(os.path.join(APP, "assets", "fonts", f"IBMPlexSans-{'Bold' if b else 'Regular'}.ttf"), s)
+SKY = [(17, 38, 63), (24, 54, 85), (44, 85, 128), (80, 97, 143), (142, 122, 155), (224, 163, 142)]
+SKY_STOPS = [0, 0.26, 0.54, 0.74, 0.89, 1]
 rec = json.load(open(os.path.join(H, "rec.json")))
-icon = Image.open(r"D:\Github_Clones\TripHub\app\web\icons\Icon-512.png").convert("RGBA")
+icon = Image.open(os.path.join(APP, "web", "icons", "Icon-512.png")).convert("RGBA")
 
 CAP = {
     "login": ("Try it in one tap", ["No sign-up. Every visitor gets", "a private copy of a sample trip."]),
@@ -39,18 +43,29 @@ def base(title, lines):
     return im
 
 
+def sky():
+    """The login screen's dusk gradient, top to bottom."""
+    col = Image.new("RGB", (1, H_))
+    for y in range(H_):
+        t = y / (H_ - 1)
+        i = max(k for k in range(len(SKY_STOPS) - 1) if SKY_STOPS[k] <= t)
+        f = (t - SKY_STOPS[i]) / (SKY_STOPS[i + 1] - SKY_STOPS[i])
+        col.putpixel((0, y), tuple(round(a + (b - a) * f) for a, b in zip(SKY[i], SKY[i + 1])))
+    return col.resize((W_, H_))
+
+
 def card(kind):
-    im = Image.new("RGB", (W_, H_), NAVY)
+    im = sky()
     d = ImageDraw.Draw(im)
     c = lambda y, t, f, col="white": d.text((W_ / 2, y), t, font=f, fill=col, anchor="mm")
     im.paste(icon.resize((190, 190), Image.LANCZOS), (W_ // 2 - 95, 210), icon.resize((190, 190), Image.LANCZOS))
     c(490, "TripHub", F(120, True))
-    c(610, "Every detail of a flight trip in one place", F(50), (214, 228, 244))
+    c(610, "Every detail of a flight trip in one place", F(50), (230, 239, 246))
     if kind == "end":
-        c(740, "triphub.vectorlab.me", F(64, True), (255, 196, 120))
-        c(860, "Flutter  ·  FastAPI  ·  Firestore  ·  Cloud Run  ·  Cloudflare Pages", F(36), (190, 210, 234))
+        c(740, "triphub.vectorlab.me", F(64, True), (255, 214, 190))
+        c(860, "Flutter, FastAPI, Firestore, Cloud Run, Cloudflare Pages", F(36), (230, 239, 246))
     else:
-        c(740, "Recorded on the live demo with sample data", F(34), (190, 210, 234))
+        c(740, "Recorded on the live demo with sample data", F(34), (230, 239, 246))
     return im
 
 
@@ -98,7 +113,7 @@ for name, shots in rec.items():
             s = PW / 390
             ov = Image.new("RGBA", ph.size, (0, 0, 0, 0))
             x, y = tap[0] * s, tap[1] * s
-            ImageDraw.Draw(ov).ellipse((x - 26, y - 26, x + 26, y + 26), fill=(224, 138, 44, 130), outline=(224, 138, 44, 255), width=4)
+            ImageDraw.Draw(ov).ellipse((x - 26, y - 26, x + 26, y + 26), fill=(224, 163, 142, 140), outline=(200, 110, 80, 255), width=4)
             ph = Image.alpha_composite(ph.convert("RGBA"), ov).convert("RGB")
         im = bg.copy()
         im.paste(ph, (PX, PY), mask)
